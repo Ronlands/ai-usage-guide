@@ -1,0 +1,4 @@
+interface:
+  display_name: "流程与数据范围"
+  short_description: "按代码梳理执行流程与数据范围，审查历史积压、无效查询和重复计算"
+  default_prompt: "使用 $flow-data-scope 分析这条执行链，输出时序图、流程图和节点数据访问矩阵，指出无效工作及优化方向。"

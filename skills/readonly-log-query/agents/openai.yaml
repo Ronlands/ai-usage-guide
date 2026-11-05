@@ -1,0 +1,4 @@
+interface:
+  display_name: "只读日志查询与关联"
+  short_description: "跨应用、网关和分析库只读定位异常，核查时间、标识与关联证据"
+  default_prompt: "使用 $readonly-log-query 排查指定环境和时间窗口的异常，区分直接证据、关联推断与缺失来源。"

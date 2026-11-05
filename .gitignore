@@ -1,0 +1,25 @@
+# 本机凭据与连接配置；共享示例只能保留空值或变量名。
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.local.*
+*.pem
+*.key
+
+# 本机工具、缓存与临时结果。
+.idea/
+.vscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.tmp/
+*.log
+.DS_Store
+Thumbs.db
+
+# 本项目直接维护源文件，不提交压缩分发产物。
+skills/dist/
+*.zip

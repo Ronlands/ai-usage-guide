@@ -1,0 +1,73 @@
+# {{PROJECT_NAME}} 项目配置
+
+本文件登记已核查的项目事实和团队工程选择，供AGENTS及配套规范引用。不得填写凭据。未知项明确写“未确认”，工具不存在写“未配置”，无需的层次写“不适用”并修正相关入口。
+
+## 项目与技术
+
+| 配置 | 当前值 |
+|---|---|
+| 项目职责与范围 | {{PROJECT_SCOPE}} |
+| 主要语言及运行时 | {{LANGUAGE_AND_RUNTIME}} |
+| 框架与关键组件 | {{FRAMEWORKS}} |
+| 构建与依赖工具 | {{BUILD_AND_PACKAGE_TOOLS}} |
+| 模块、包名或工作区边界 | {{MODULE_BOUNDARIES}} |
+| 发布、存量数据及客户端兼容状态 | {{RELEASE_AND_COMPATIBILITY_STATE}} |
+| 手工维护、编译期生成与业务生成器边界 | {{CODE_MAINTENANCE_MODEL}} |
+| 数据库及兼容版本 | {{DATABASE}} |
+| 分片、复制与约束限制 | {{DATABASE_CONSTRAINTS}} |
+| 注释与对外提示语言 | {{DOCUMENT_LANGUAGE}} |
+
+## 实际路径
+
+| 职责 | 路径 |
+|---|---|
+| 对外接口、请求与响应 | {{INTERFACE_PATHS}} |
+| 纯对象转换与边界适配 | {{CONVERTER_AND_ADAPTER_PATHS}} |
+| 业务服务、规则落地与值对象 | {{DOMAIN_PATHS}} |
+| 持久化模型与数据访问 | {{PERSISTENCE_PATHS}} |
+| 手写SQL或查询定义 | {{QUERY_PATHS}} |
+| 配置、安全与技术组件 | {{INFRASTRUCTURE_PATHS}} |
+| 测试及夹具 | {{TEST_PATHS}} |
+| 迁移、回填和结构核验 | {{MIGRATION_PATHS}} |
+| 已弃用区域与禁止恢复入口 | {{LEGACY_PATHS}} |
+
+文档默认采用docs分层；若目标项目已有其他布局，调整AGENTS、文档规范及索引为真实路径，不保留两套互相冲突的入口。
+
+关系型数据库项目的 `MIGRATION_PATHS` 默认填写 `scripts/sql/<yyyyMMdd>/<提交人>/<功能>/`，提交人英文名登记在 `branch-convention.md`。已有迁移工具时填写真实路径并同步调整代码规范、文档规范与字典骨架；无数据库则标为不适用。数据库元数据注释默认中文，PostgreSQL/TBase使用 `COMMENT ON TABLE`、`COMMENT ON COLUMN`，其他数据库登记等效语法或能力缺口。
+
+框架、自定义注解和公共工具的真实能力统一登记在 `docs/tools.md`，包含依赖/实现位置、配置前提和验证状态；未核验条目不作为已经可用的调用入口。
+
+## 可以执行的检查
+
+命令必须从构建、包管理或CI配置核查后填写。说明工作目录、模块范围、运行前提、是否写数据及所需环境。表中未配置项不能由AI猜测执行。
+
+| 检查 | 实际命令及前提 |
+|---|---|
+| 格式化与静态检查 | {{FORMAT_AND_LINT_COMMANDS}} |
+| 定向单元测试 | {{UNIT_TEST_COMMAND}} |
+| 接口契约测试 | {{CONTRACT_TEST_COMMAND}} |
+| 持久化或集成测试 | {{INTEGRATION_TEST_COMMAND}} |
+| 最小必要构建 | {{MINIMAL_BUILD_COMMAND}} |
+| 文档及链接检查 | {{DOC_CHECK_COMMAND}} |
+| 全量测试政策 | {{FULL_SUITE_POLICY}} |
+| 同工作区并行构建政策 | {{CONCURRENT_BUILD_POLICY}} |
+
+## 环境与数据
+
+| 项目 | 当前约定 |
+|---|---|
+| 测试数据源、隔离与清理 | {{TEST_ENVIRONMENT_POLICY}} |
+| 只读调查的环境选择方式 | {{READ_ONLY_QUERY_POLICY}} |
+| 结构迁移与回填执行边界 | {{MIGRATION_POLICY}} |
+| 生产操作和外部副作用边界 | {{PRODUCTION_POLICY}} |
+| 密钥与环境变量管理入口 | {{SECRET_MANAGEMENT}} |
+
+## 接口与团队选择
+
+接口具体约定填写在 `docs/api/00-api-conventions.md`，团队Git选择填写在 `branch-convention.md`，不要在本文件再维护不同版本。
+
+## 未确认项
+
+| 项目 | 缺少的证据或决定 | 影响与处理方式 |
+|---|---|---|
+| 待填写 | 接入时登记 | 未确认前不得宣称可用或执行相关命令 |

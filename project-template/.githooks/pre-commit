@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# 先收集完整清单，格式化只读取暂存快照。
+files=()
+while IFS= read -r -d '' path; do
+    if [[ "$path" =~ ^(generator/|tool-cli/)?src/[^/]+/java/.+\.java$ ]]; then
+        files+=("$path")
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ ${#files[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+fully_staged=()
+modes=()
+for path in "${files[@]}"; do
+    entry=$(git --literal-pathspecs ls-files --stage -- "$path")
+    mode=${entry%% *}
+    case "$mode" in
+        100644|100755) modes+=("$mode") ;;
+        *) printf '无法格式化暂存的非常规 Java 文件：%s\n' "$path" >&2; exit 1 ;;
+    esac
+    if [[ ! -f "$path" || -L "$path" ]]; then
+        printf '无法格式化非常规 Java 文件：%s\n' "$path" >&2
+        exit 1
+    fi
+    if git --literal-pathspecs diff --quiet -- "$path"; then
+        fully_staged+=("$path")
+    fi
+done
+
+# Spotless会跳过.git内的文件；快照放入仓库已忽略的.tmp目录。
+mkdir -p -- .tmp
+snapshot=$(mktemp -d "$PWD/.tmp/spotless-stage.XXXXXX")
+# 只清理本次mktemp创建的目录，兼容普通仓库及worktree。
+trap 'rm -rf -- "$snapshot"' EXIT
+list="$snapshot/files"
+sources="$snapshot/sources"
+mkdir -- "$sources"
+printf '%s\0' "${files[@]}" > "$list"
+git checkout-index --prefix="$sources/" --stdin -z < "$list"
+
+printf '正在格式化 %s 个暂存 Java 文件并清理无用 import…\n' "${#files[@]}"
+# 用 Git Bash 启动 wrapper，兼容 Windows，且不依赖 gradlew 的可执行位。
+if ! bash ./gradlew :spotlessApply "-PspotlessFilesFile=$list" "-PspotlessSourceRoot=$sources" --console=plain; then
+    printf '格式化失败，提交已停止。暂存区和工作区均未修改。\n' >&2
+    exit 1
+fi
+
+# 按原路径应用Git属性并保留文件模式；收集完毕后一次性更新索引。
+# NUL记录支持中文、空格和大批量路径，不把工作区内容重新加入提交。
+updates="$snapshot/index-info"
+for index in "${!files[@]}"; do
+    path=${files[$index]}
+    mode=${modes[$index]}
+    # 由Bash打开快照，避免Git for Windows对含方括号路径的绝对路径转换失败。
+    object=$(git hash-object -w --path="$path" --stdin < "$sources/$path")
+    printf '%s %s\t%s\0' "$mode" "$object" "$path" >> "$updates"
+done
+git update-index -z --index-info < "$updates"
+
+# 完全暂存的文件同步格式化结果；部分暂存文件保留工作区原文。
+for path in "${fully_staged[@]}"; do
+    cp -- "$sources/$path" "$path"
+done

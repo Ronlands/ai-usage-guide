@@ -1,0 +1,4 @@
+interface:
+  display_name: "只读数据库调查"
+  short_description: "按明确环境和业务口径调查数据库结构与数据，核验查询结果和导出"
+  default_prompt: "使用 $readonly-db-query 只读核查指定环境的数据与结构，说明查询口径和证据范围。"

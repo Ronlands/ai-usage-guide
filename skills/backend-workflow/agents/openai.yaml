@@ -1,0 +1,4 @@
+interface:
+  display_name: "后端开发与验证"
+  short_description: "按目标项目规范完成后端开发、修复、审查与定向验证并同步文档"
+  default_prompt: "使用 $backend-workflow 完成这项后端修改，保留现有协议并执行受影响的验证。"
