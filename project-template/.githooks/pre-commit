@@ -15,7 +15,6 @@ if [[ ${#files[@]} -eq 0 ]]; then
     exit 0
 fi
 
-fully_staged=()
 modes=()
 for path in "${files[@]}"; do
     entry=$(git --literal-pathspecs ls-files --stage -- "$path")
@@ -24,13 +23,6 @@ for path in "${files[@]}"; do
         100644|100755) modes+=("$mode") ;;
         *) printf '无法格式化暂存的非常规 Java 文件：%s\n' "$path" >&2; exit 1 ;;
     esac
-    if [[ ! -f "$path" || -L "$path" ]]; then
-        printf '无法格式化非常规 Java 文件：%s\n' "$path" >&2
-        exit 1
-    fi
-    if git --literal-pathspecs diff --quiet -- "$path"; then
-        fully_staged+=("$path")
-    fi
 done
 
 # Spotless会跳过.git内的文件；快照放入仓库已忽略的.tmp目录。
@@ -62,8 +54,3 @@ for index in "${!files[@]}"; do
     printf '%s %s\t%s\0' "$mode" "$object" "$path" >> "$updates"
 done
 git update-index -z --index-info < "$updates"
-
-# 完全暂存的文件同步格式化结果；部分暂存文件保留工作区原文。
-for path in "${fully_staged[@]}"; do
-    cp -- "$sources/$path" "$path"
-done

@@ -106,6 +106,43 @@ done < "$list"
         self.assertEqual((self.root / path).read_bytes(), original)
         self.assertFalse(list((self.root / ".tmp").glob("spotless-stage.*")))
 
+    def test_save_during_formatting_is_preserved(self):
+        """模拟编辑器在格式化器运行期间保存已完全暂存的文件。"""
+        path = "src/main/java/A.java"
+        self.write(path, "class A {}\n")
+        self.git("add", path)
+        with (self.root / "gradlew").open("a", encoding="utf-8", newline="\n") as formatter:
+            formatter.write("printf 'class A { int edited; }\\r\\n' > src/main/java/A.java\n")
+        self.git("commit", "-qm", "test: 提交期间保存")
+        self.assertEqual(self.git("show", "HEAD:" + path).stdout, "class A {}\n\n// formatted\n")
+        self.assertEqual((self.root / path).read_bytes(), b"class A { int edited; }\r\n")
+
+    def test_path_commit_restores_only_selected_index_entry(self):
+        """按路径提交后，单独还原该文件的索引可保留其他暂存内容和工作区编辑。"""
+        path = "src/main/java/A.java"
+        self.write(path, "class A {}\n")
+        self.git("add", path)
+        self.git("-c", "core.hooksPath=disabled-hooks", "commit", "-qm", "test: 初始文件")
+
+        selected = "class A { int selected; }\n"
+        self.write(path, selected)
+        self.write("note.txt", "pending\n")
+        self.git("add", "note.txt")
+        self.git("commit", "--only", "-qm", "test: 按路径提交", "--", path)
+
+        self.assertEqual(self.git("show", "HEAD:" + path).stdout, selected + "\n// formatted\n")
+        self.assertEqual(self.git("show", ":" + path).stdout, selected)
+        self.assertEqual(self.git("diff", "--", path).stdout, "")
+        self.assertCountEqual(self.git("diff", "--cached", "--name-only").stdout.splitlines(),
+                              [path, "note.txt"])
+
+        edited = b"class A { int newer; }\r\n"
+        (self.root / path).write_bytes(edited)
+        self.git("restore", "--source=HEAD", "--staged", "--", path)
+        self.assertEqual(self.git("diff", "--cached", "--name-only").stdout.splitlines(), ["note.txt"])
+        self.assertEqual(self.git("show", ":note.txt").stdout, "pending\n")
+        self.assertEqual((self.root / path).read_bytes(), edited)
+
     def test_attributes_and_executable_mode_are_preserved(self):
         """索引更新按原路径归一化CRLF并保留可执行位，混合暂存互不串入。"""
         path = "src/main/java/A.java"
@@ -121,7 +158,7 @@ done < "$list"
         self.assertNotIn("\r", subprocess.check_output(["git", "show", "HEAD:" + path], cwd=self.root).decode())
         self.assertNotIn("unstaged", self.git("show", "HEAD:" + other).stdout)
         self.assertEqual((self.root / other).read_text(), "class B { int unstaged; }\n")
-        self.assertEqual(self.git("diff", "--", path).stdout, "")
+        self.assertEqual((self.root / path).read_bytes(), b"class A {}\n")
 
     def test_non_java_commit_does_not_run_gradle(self):
         """只有文档变更时直接提交，不启动 Gradle。"""
@@ -254,7 +291,21 @@ State(int code, String description){this.code=code;this.description=description;
             self.assertRegex(formatted, r'clean\(\s*\n\s*List<String> values,\s*\n\s*boolean all\) \{\n')
             self.assertRegex(formatted, r'values\.stream\(\)\s*\n\s*\.map\(String::trim\)'
                                        r'\s*\n\s*\.filter\(String::isEmpty\)\s*\n\s*\.toList\(\)')
+        # 同一批原文再次暂存，应在新的快照目录重新格式化，得到相同的提交内容。
+        first_tree = self.git("rev-parse", "HEAD^{tree}").stdout
+        for path in [*paths, partial]:
+            self.write(path, source)
+        self.git("add", "--", *paths, partial)
+        self.write(partial, unfinished)
+        self.git("commit", "--allow-empty", "-qm", "test: 重复快照格式化")
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}").stdout, first_tree)
+        self.assertEqual((self.root / partial).read_text(encoding="utf-8"), unfinished)
+        self.assertEqual(self.git("diff", "--cached").stdout, "")
+        self.assertFalse(list((self.root / ".tmp").glob("spotless-stage.*")))
+        # 从提交后的索引导出格式化结果，校验时不使用仍保留原文的工作区。
+        self.git("checkout-index", "--prefix=verified/", "--", *paths)
         result = subprocess.run([str(wrapper), ":spotlessCheck", "-PspotlessFilesFile=targets",
+                                 "-PspotlessSourceRoot=verified",
                                  "--no-daemon", "--console=plain"], cwd=self.root, capture_output=True,
                                 encoding="utf-8", errors="replace")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
