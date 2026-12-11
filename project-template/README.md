@@ -16,7 +16,8 @@
 |---|---|---|
 | [AGENTS](files/AGENTS.md.template) | `AGENTS.md` | AI工作入口、阅读顺序、索引和全局边界 |
 | [项目配置](files/project-profile.md.template) | `project-profile.md` | 真实技术栈、目录、命令、环境和团队决策 |
-| [代码规范](files/code-style.md.template) | `code-style.md` | 分层、类型、查询、事务、测试和格式化 |
+| [代码规范入口](files/code-style.md.template) | `code-style.md` | 简短通用原则及专题导航 |
+| [数据访问](files/docs/engineering/sql-and-data-access.md.template)、[接口实现](files/docs/engineering/api-and-controller.md.template)、[测试](files/docs/engineering/testing.md.template)、[Review](files/docs/engineering/review.md.template) | `docs/engineering/` 下对应文件 | 按任务阅读；保留原目录层级并移除 `.template` 后缀 |
 | [分支规范](files/branch-convention.md.template) | `branch-convention.md` | 工作流、分支、提交、PR及推送边界 |
 | [仓库辅助目录](files/.github/README.md.template) | `.github/README.md` | 隐藏目录接入、工具引用及扩展边界 |
 | [提交信息生成约定](files/.github/git-commit-instructions.md.template) | `.github/git-commit-instructions.md` | 按团队语言与暂存内容生成提交信息 |
@@ -40,7 +41,7 @@
 
 需要解释复杂读取、异步、批处理或跨服务执行链时，可直接要求“为这条链路做流程三件套”。适用范围与输出要求见[文档规范](files/docs/documentation-standard.md.template)，骨架中的图只演示组织方式，需按真实执行顺序、数据源和失败分支替换；没有数据库时可说明接口、缓存、文件或内存集合的访问范围。
 
-数据库脚本默认采用 `scripts/sql/<yyyyMMdd>/<提交人>/<功能>/`，未发布功能按结构、必要数据处理、可选只读核验三份脚本组织，并要求完整中文表列注释。具体见[代码规范](files/code-style.md.template#数据库脚本与使用说明)；已有迁移工具或其他数据库语法时统一适配，提交人英文名登记到分支规范。
+数据库脚本默认采用 `scripts/sql/<yyyyMMdd>/<提交人>/<功能>/`，未发布功能按结构、必要数据处理、可选只读核验三份脚本组织，并要求完整中文表列注释。具体见[代码规范](files/docs/engineering/sql-and-data-access.md.template#数据库脚本与使用说明)；已有迁移工具或其他数据库语法时统一适配，提交人英文名登记到分支规范。
 
 ## 建议接入顺序
 
