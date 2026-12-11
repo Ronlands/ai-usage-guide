@@ -52,7 +52,7 @@
 | 处理 SQL、批量、索引、结构脚本和目标库证据 | [数据库与查询规范](database-standards.md) |
 | 对齐接口、权限、数值、空值和分页 | [接口约定](api-conventions.md) |
 | 整理规则、字典、血缘和 Mermaid 图 | [文档规范](documentation-standards.md) |
-| 复核事务、锁、候选范围和重复计算 | [专项审核](quality-review.md) |
+| 交付前独立 Review，或复核事务、锁和查询 | [审查时机与专项方法](quality-review.md#ai-开发交付前-review) |
 | 复制当前任务的指令 | [提示词库](prompt-library.md) |
 | 核对验证范围、提交与发布状态 | [验收与交接](acceptance-checklist.md) |
 | 给另一个项目接入规范 | [通用模板](project-template/README.md) |
@@ -79,7 +79,7 @@
 
 ## 两种使用方式
 
-- **在现有项目中工作**：阅读仓库当前 `AGENTS.md`、`code-style.md`、`docs/tools.md` 与业务规范。本指南提供阅读方法和摘要，项目实时约定仍需核对。
+- **在现有项目中工作**：从仓库当前 `AGENTS.md` 进入相关业务域；由 `code-style.md` 按任务定位工程规范，按需查 `docs/tools.md`，不整份加载所有专题。本指南提供阅读方法和摘要，项目实时约定仍需核对。
 - **接入新项目**：使用 `project-template/files/`，登记技术栈、路径、命令和兼容状态，再合并已有规范。只迁移适用的规则，不复制源项目的业务类、错误码或历史迁移体系。
 
 可选的 [Java 暂存格式化钩子](project-template/.githooks/README.md)是独立示例，需要匹配的构建配置及启用验证；复制脚本不代表钩子已经生效。
